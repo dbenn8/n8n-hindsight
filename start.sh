@@ -13,4 +13,13 @@ for name in HINDSIGHT_API_CONSOLIDATION_LLM_STRATEGY HINDSIGHT_API_RETAIN_LLM_ST
     echo "[start] $name decoded from ${name}_B64"
   fi
 done
+# Appliku does not expand ${NAME} references in appliku.yml values. The retain failover member 1
+# (DeepSeek) uses the same account as the default chain, so it takes that key here unless the
+# dashboard sets its own. This keeps the key out of the public repo and in one dashboard secret.
+# A value that still starts with a literal "${" is an unexpanded reference and counts as not set.
+case "${HINDSIGHT_API_RETAIN_LLM_1_API_KEY:-}" in '${'*) unset HINDSIGHT_API_RETAIN_LLM_1_API_KEY ;; esac
+if [ -z "${HINDSIGHT_API_RETAIN_LLM_1_API_KEY:-}" ] && [ -n "${HINDSIGHT_API_LLM_API_KEY:-}" ]; then
+  export HINDSIGHT_API_RETAIN_LLM_1_API_KEY="$HINDSIGHT_API_LLM_API_KEY"
+  echo "[start] HINDSIGHT_API_RETAIN_LLM_1_API_KEY taken from HINDSIGHT_API_LLM_API_KEY"
+fi
 exec supervisord -c /etc/supervisord.conf

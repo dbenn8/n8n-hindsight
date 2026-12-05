@@ -57,8 +57,8 @@ build_settings:
       value: "https://api.deepseek.com/v1"
     - name: HINDSIGHT_API_RETAIN_LLM_1_MODEL
       value: "deepseek-chat"
-    - name: HINDSIGHT_API_RETAIN_LLM_1_API_KEY
-      value: "${HINDSIGHT_API_LLM_API_KEY}"
+    # HINDSIGHT_API_RETAIN_LLM_1_API_KEY is not declared here: start.sh copies it from
+    # HINDSIGHT_API_LLM_API_KEY (Appliku does not expand ${NAME} references in values).
     - name: HINDSIGHT_API_RETAIN_LLM_1_TIMEOUT
       value: "120"
     # {"mode": "failover"} in base64; start.sh decodes it (Appliku escapes quotes in values).
