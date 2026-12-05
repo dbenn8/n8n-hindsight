@@ -26,6 +26,44 @@ build_settings:
       value: "deepseek-chat"
     - name: HINDSIGHT_API_LLM_API_KEY
       source: manual
+    # Retain chain (2026-12-05): laptop qwen first (through the hermesdan_worker Tailscale bridge),
+    # DeepSeek as member 1. Failover starts on an error or when a laptop call exceeds
+    # RETAIN_LLM_TIMEOUT. The nightly sync is not interactive, so a slow retain is acceptable.
+    # Member 1 uses provider "deepseek" (not "openai") on purpose: Hindsight then does not send
+    # the strict json_schema response_format, which DeepSeek rejects with HTTP 400. The laptop
+    # needs the strict schema (LM Studio rejects json_object), hence STRICT_SCHEMA_RETAIN.
+    # The default chain above stays DeepSeek for all other calls. To go back: remove this block.
+    - name: HINDSIGHT_API_RETAIN_LLM_PROVIDER
+      value: "openai"
+    - name: HINDSIGHT_API_RETAIN_LLM_BASE_URL
+      value: "http://hermesdan_worker:1234/v1"
+    - name: HINDSIGHT_API_RETAIN_LLM_MODEL
+      value: "qwen3.6-35b-a3b"
+    - name: HINDSIGHT_API_RETAIN_LLM_API_KEY
+      value: "lm-studio"
+    - name: HINDSIGHT_API_RETAIN_LLM_REASONING_EFFORT
+      value: "none"
+    - name: HINDSIGHT_API_RETAIN_LLM_TIMEOUT
+      value: "300"
+    - name: HINDSIGHT_API_RETAIN_LLM_MAX_RETRIES
+      value: "1"
+    - name: HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT
+      value: "1"
+    - name: HINDSIGHT_API_LLM_STRICT_SCHEMA_RETAIN
+      value: "true"
+    - name: HINDSIGHT_API_RETAIN_LLM_1_PROVIDER
+      value: "deepseek"
+    - name: HINDSIGHT_API_RETAIN_LLM_1_BASE_URL
+      value: "https://api.deepseek.com/v1"
+    - name: HINDSIGHT_API_RETAIN_LLM_1_MODEL
+      value: "deepseek-chat"
+    - name: HINDSIGHT_API_RETAIN_LLM_1_API_KEY
+      value: "${HINDSIGHT_API_LLM_API_KEY}"
+    - name: HINDSIGHT_API_RETAIN_LLM_1_TIMEOUT
+      value: "120"
+    # {"mode": "failover"} in base64; start.sh decodes it (Appliku escapes quotes in values).
+    - name: HINDSIGHT_API_RETAIN_LLM_STRATEGY_B64
+      value: "eyJtb2RlIjogImZhaWxvdmVyIn0="
     # Consolidation workers — increase to process 68K backlog faster
     - name: HINDSIGHT_API_WORKER_CONSOLIDATION_MAX_SLOTS
       value: "6"
